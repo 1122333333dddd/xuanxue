@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>水质工程师 · 净水方法匹配闯关</title>
+    <style>
+        /* ===== 样式保持不变 ===== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+            background: linear-gradient(145deg, #e8f4f8 0%, #d4e9f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 920px;
+            width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 30px 32px 40px;
+            box-shadow: 0 20px 60px rgba(0,40,60,0.20);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+        .header .badge {
+            background: linear-gradient(135deg, #0b5e7c, #1a7f9e);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 4px 16px;
+            border-radius: 40px;
+            box-shadow: 0 2px 8px rgba(11,94,124,0.3);
+        }
+        .header h1 { font-size: 1.6rem; font-weight: 700; color: #06405a; }
+        .header h1 span { background: linear-gradient(135deg, #f39c12, #e67e22); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subhead {
+            color: #1e5a72; font-size: 0.95rem; margin-bottom: 20px; padding: 10px 18px;
+            background: rgba(11,94,124,0.07); border-radius: 30px; border-left: 4px solid #1a7f9e;
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        }
+        .subhead .score-display { margin-left: auto; font-weight: 700; color: #06405a; background: white; padding: 4px 18px; border-radius: 30px; }
+        .subhead .score-display strong { color: #e67e22; font-size: 1.2rem; }
+        .match-section { margin: 20px 0 18px; }
+        .match-section .section-title { font-weight: 600; color: #06405a; font-size: 1.05rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .match-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0;
+            border-radius: 20px; overflow: hidden; border: 1px solid #cde0e8; background: #fff;
+        }
+        .match-grid .grid-header { background: #e3f0f5; padding: 12px 8px; font-weight: 700; color: #06405a; text-align: center; font-size: 0.9rem; border-bottom: 2px solid #b8d4e0; }
+        .match-grid .grid-header:not(:last-child) { border-right: 1px solid #cde0e8; }
+        .match-row { display: contents; }
+        .match-row .cell {
+            padding: 12px 8px; text-align: center; background: #fbfdff; border-bottom: 1px solid #e7f0f4;
+            display: flex; align-items: center; justify-content: center; min-height: 64px;
+        }
+        .match-row .cell:not(:last-child) { border-right: 1px solid #e7f0f4; }
+        .match-row .cell.method-name { font-weight: 700; color: #06405a; font-size: 1.05rem; background: #f5faff; }
+        .match-row .cell.drop-zone {
+            background: #fafffe; cursor: pointer; position: relative;
+            transition: background 0.2s, box-shadow 0.2s;
+            border: 2px dashed transparent; border-radius: 4px;
+        }
+        .match-row .cell.drop-zone:hover { background: #edf8fc; }
+        .match-row .cell.drop-zone.filled { border-color: #27ae60; background: #e8f8ef; border-style: solid; }
+        .match-row .cell.drop-zone.filled-wrong { border-color: #e74c3c; background: #fde8e8; border-style: solid; }
+        .match-row .cell.drop-zone .placeholder { color: #8bb4c4; font-size: 0.8rem; font-weight: 400; }
+        .match-row .cell.drop-zone .filled-text { font-weight: 600; color: #06405a; font-size: 0.95rem; }
+        .match-row .cell.drop-zone .status-icon { margin-left: 6px; font-size: 1.1rem; }
+        .card-pool { margin: 18px 0 10px; padding: 16px 18px; background: #eef6fa; border-radius: 24px; border: 1px solid #cde0e8; }
+        .card-pool .pool-label { font-size: 0.8rem; font-weight: 600; color: #1e5a72; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .card-pool .pool-label .pill { background: #1a7f9e; color: #fff; border-radius: 40px; padding: 0 12px; font-size: 0.7rem; line-height: 20px; }
+        .cards { display: flex; flex-wrap: wrap; gap: 10px; }
+        .card-item {
+            background: white; border-radius: 40px; padding: 8px 20px; font-size: 0.9rem; font-weight: 500; color: #06405a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 2px solid #cde0e8; cursor: pointer;
+            transition: all 0.15s; user-select: none; flex: 0 1 auto;
+        }
+        .card-item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,40,60,0.10); }
+        .card-item.selected { border-color: #1a7f9e; background: #dceef7; box-shadow: 0 0 0 3px rgba(26,127,158,0.25); transform: scale(1.02); }
+        .card-item.used { opacity: 0.3; pointer-events: none; transform: scale(0.92); filter: grayscale(0.6); }
+        .card-item .tag { font-size: 0.65rem; background: #e3f0f5; border-radius: 30px; padding: 0 8px; margin-left: 6px; color: #1e5a72; font-weight: 600; }
+        .progress-area { display: flex; align-items: center; gap: 16px; margin: 10px 0 4px; flex-wrap: wrap; }
+        .progress-bar-wrap { flex: 1; min-width: 120px; height: 8px; background: #d4e4ec; border-radius: 20px; overflow: hidden; }
+        .progress-bar-wrap .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #27ae60, #2ecc71); border-radius: 20px; transition: width 0.4s ease; }
+        .progress-text { font-weight: 600; color: #06405a; font-size: 0.9rem; white-space: nowrap; }
+        .btn-reset { background: transparent; border: 1px solid #b8d4e0; border-radius: 30px; padding: 4px 16px; font-size: 0.8rem; color: #1e5a72; cursor: pointer; }
+        .btn-reset:hover { background: #dceef7; border-color: #1a7f9e; }
+        .flow-section { margin: 28px 0 10px; padding-top: 20px; border-top: 2px dashed #cde0e8; }
+        .flow-section .section-title { font-weight: 600; color: #06405a; font-size: 1.05rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .flow-box { background: #f5faff; border-radius: 20px; padding: 18px 20px; border: 1px solid #cde0e8; }
+        .flow-box .flow-display { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; padding: 10px 0 14px; font-size: 1rem; font-weight: 500; color: #06405a; }
+        .flow-box .flow-display .step { background: white; padding: 4px 16px; border-radius: 40px; border: 1px solid #b8d4e0; }
+        .flow-box .flow-display .arrow { color: #7faec2; font-weight: 300; font-size: 1.2rem; }
+        .flow-box .flow-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 12px; align-items: center; }
+        .flow-box .flow-actions .btn-choice { padding: 6px 28px; border-radius: 40px; border: 2px solid #b8d4e0; background: white; font-weight: 600; color: #06405a; cursor: pointer; transition: all 0.15s; font-size: 0.9rem; }
+        .flow-box .flow-actions .btn-choice:hover { background: #e3f0f5; }
+        .flow-box .flow-actions .btn-choice.active-correct { border-color: #27ae60; background: #e8f8ef; color: #1e8449; }
+        .flow-box .flow-actions .btn-choice.active-wrong { border-color: #e74c3c; background: #fde8e8; color: #922b21; }
+        .flow-box .flow-actions .hint-text { font-size: 0.85rem; color: #1e5a72; font-weight: 500; }
+        .flow-box .flow-actions .hint-text .highlight { color: #e67e22; font-weight: 700; }
+        .sort-area { margin: 14px 0 10px; padding: 14px 16px; background: white; border-radius: 16px; border: 1px solid #cde0e8; display: none; }
+        .sort-area.show { display: block; }
+        .sort-area .sort-label { font-size: 0.85rem; font-weight: 600; color: #1e5a72; margin-bottom: 10px; }
+        .sort-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+        .sort-step-item { display: flex; align-items: center; gap: 4px; background: #f5faff; border-radius: 40px; padding: 4px 8px 4px 16px; border: 1px solid #b8d4e0; }
+        .sort-step-item .step-text { font-weight: 500; color: #06405a; font-size: 0.9rem; }
+        .sort-step-item .step-arrows { display: flex; flex-direction: column; gap: 1px; margin-left: 4px; }
+        .sort-step-item .step-arrows button { background: transparent; border: none; font-size: 0.8rem; cursor: pointer; color: #1a7f9e; line-height: 1; padding: 0 4px; }
+        .sort-step-item .step-arrows button:hover { color: #06405a; }
+        .sort-step-item .step-arrows button:disabled { opacity: 0.25; cursor: not-allowed; }
+        .sort-area .sort-submit { margin-top: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .sort-area .sort-submit .btn-primary { background: #1a7f9e; border: none; color: white; padding: 8px 32px; border-radius: 40px; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+        .sort-area .sort-submit .btn-primary:hover { background: #0b5e7c; }
+        .sort-area .sort-submit .sort-feedback { font-weight: 500; font-size: 0.95rem; }
+        .sort-area .sort-submit .sort-feedback.ok { color: #27ae60; }
+        .sort-area .sort-submit .sort-feedback.err { color: #e74c3c; }
+        .explain-area { margin: 14px 0 6px; }
+        .explain-area label { font-weight: 600; color: #1e5a72; font-size: 0.9rem; display: block; margin-bottom: 4px; }
+        .explain-area textarea { width: 100%; border: 1px solid #cde0e8; border-radius: 16px; padding: 12px 16px; font-size: 0.9rem; font-family: inherit; resize: vertical; min-height: 68px; background: #fafffe; }
+        .explain-area textarea:focus { outline: none; border-color: #1a7f9e; box-shadow: 0 0 0 3px rgba(26,127,158,0.15); }
+        .toast { padding: 10px 18px; border-radius: 40px; font-weight: 500; margin: 8px 0 4px; display: none; font-size: 0.95rem; }
+        .toast.show { display: block; }
+        .toast.success { background: #e8f8ef; color: #1e8449; border: 1px solid #82e0aa; }
+        .toast.error { background: #fde8e8; color: #922b21; border: 1px solid #f5b7b1; }
+        .toast.info { background: #dceef7; color: #06405a; border: 1px solid #85c1e9; }
+        .toast.warning { background: #fef9e7; color: #7d6608; border: 1px solid #f9e79f; }
+        .complete-banner { display: none; background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; padding: 12px 24px; border-radius: 40px; font-weight: 700; font-size: 1.1rem; text-align: center; margin: 8px 0 4px; }
+        .complete-banner.show { display: block; }
+        .footer { margin-top: 24px; text-align: center; font-size: 0.75rem; color: #7faec2; border-top: 1px solid #e7f0f4; padding-top: 16px; }
+        @media (max-width: 700px) {
+            .game-container { padding: 18px 16px 28px; border-radius: 32px; }
+            .header h1 { font-size: 1.2rem; }
+            .match-grid { font-size: 0.8rem; }
+            .match-row .cell { padding: 8px 4px; min-height: 52px; font-size: 0.8rem; }
+            .card-item { font-size: 0.8rem; padding: 6px 14px; }
+            .flow-box .flow-display { font-size: 0.85rem; }
+            .subhead { font-size: 0.8rem; padding: 8px 14px; }
+        }
+        @media (max-width: 480px) {
+            .match-grid { grid-template-columns: 1fr 1fr 1fr; font-size: 0.7rem; }
+            .match-row .cell { padding: 6px 2px; min-height: 44px; font-size: 0.7rem; }
+            .card-item { font-size: 0.7rem; padding: 4px 10px; }
+            .header h1 { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="app">
+    <div class="header">
+        <span class="badge">🧪 水质工程师</span>
+        <h1>第1关 · <span>净水方法匹配</span></h1>
+    </div>
+    <div class="subhead">
+        <span class="emoji-big">💧</span>
+        <span>某村的水质诊断报告已到手，请将净水方法与原理、去除杂质正确匹配！</span>
+        <span class="score-display">🏆 得分：<strong id="scoreDisplay">0</strong> / 8</span>
+    </div>
+
+    <!-- ====== 匹配游戏 ====== -->
+    <div class="match-section">
+        <div class="section-title">
+            <span>🔗 任务一：匹配连线</span>
+            <span style="font-size:0.75rem;font-weight:400;color:#1e5a72;margin-left:6px;">（点击下方卡片 → 再点击空位填入；<strong style="color:#e67e22;">点击已填写的空位可清空</strong>）</span>
+        </div>
+
+        <div class="match-grid" id="matchGrid">
+            <div class="grid-header">净水方法</div>
+            <div class="grid-header">⚙️ 原理</div>
+            <div class="grid-header">🧹 去除杂质类型</div>
+            <div class="match-row">
+                <div class="cell method-name">沉淀</div>
+                <div class="cell drop-zone" data-method="沉淀" data-type="principle" data-answer="A" id="drop-沉淀-原理"><span class="placeholder">点击选择</span></div>
+                <div class="cell drop-zone" data-method="沉淀" data-type="impurity" data-answer="甲" id="drop-沉淀-杂质"><span class="placeholder">点击选择</span></div>
+            </div>
+            <div class="match-row">
+                <div class="cell method-name">过滤</div>
+                <div class="cell drop-zone" data-method="过滤" data-type="principle" data-answer="B" id="drop-过滤-原理"><span class="placeholder">点击选择</span></div>
+                <div class="cell drop-zone" data-method="过滤" data-type="impurity" data-answer="乙" id="drop-过滤-杂质"><span class="placeholder">点击选择</span></div>
+            </div>
+            <div class="match-row">
+                <div class="cell method-name">吸附</div>
+                <div class="cell drop-zone" data-method="吸附" data-type="principle" data-answer="C" id="drop-吸附-原理"><span class="placeholder">点击选择</span></div>
+                <div class="cell drop-zone" data-method="吸附" data-type="impurity" data-answer="丙" id="drop-吸附-杂质"><span class="placeholder">点击选择</span></div>
+            </div>
+            <div class="match-row">
+                <div class="cell method-name">消毒</div>
+                <div class="cell drop-zone" data-method="消毒" data-type="principle" data-answer="D" id="drop-消毒-原理"><span class="placeholder">点击选择</span></div>
+                <div class="cell drop-zone" data-method="消毒" data-type="impurity" data-answer="丁" id="drop-消毒-杂质"><span class="placeholder">点击选择</span></div>
+            </div>
+        </div>
+
+        <div class="card-pool">
+            <div class="pool-label">
+                <span>📦 选项卡片（每次刷新/重置顺序随机打乱）</span>
+                <span class="pill">点击选中，再点上方空位</span>
+            </div>
+            <div class="cards" id="cardPool">
+                <div class="card-item" data-value="A" data-type="principle" data-label="颗粒沉降">颗粒沉降 <span class="tag">原理</span></div>
+                <div class="card-item" data-value="B" data-type="principle" data-label="筛分截留">筛分截留 <span class="tag">原理</span></div>
+                <div class="card-item" data-value="C" data-type="principle" data-label="表面吸附">表面吸附 <span class="tag">原理</span></div>
+                <div class="card-item" data-value="D" data-type="principle" data-label="杀死微生物">杀死微生物 <span class="tag">原理</span></div>
+                <div class="card-item" data-value="甲" data-type="impurity" data-label="不溶性大颗粒">不溶性大颗粒 <span class="tag">杂质</span></div>
+                <div class="card-item" data-value="乙" data-type="impurity" data-label="悬浮小颗粒">悬浮小颗粒 <span class="tag">杂质</span></div>
+                <div class="card-item" data-value="丙" data-type="impurity" data-label="色素、异味">色素、异味 <span class="tag">杂质</span></div>
+                <div class="card-item" data-value="丁" data-type="impurity" data-label="细菌、病毒">细菌、病毒 <span class="tag">杂质</span></div>
+            </div>
+        </div>
+
+        <div class="progress-area">
+            <div class="progress-bar-wrap"><div class="fill" id="progressFill"></div></div>
+            <span class="progress-text" id="progressText">0 / 8</span>
+            <button class="btn-reset" id="resetMatchBtn">⟳ 重置匹配</button>
+        </div>
+
+        <div class="toast" id="matchToast"></div>
+        <div class="complete-banner" id="matchCompleteBanner">🎉 匹配完成！全部正确，太棒啦！</div>
+    </div>
+
+    <!-- ====== 流程诊断 ====== -->
+    <div class="flow-section">
+        <div class="section-title">
+            <span>🧩 任务二：流程诊断与优化</span>
+            <span style="font-size:0.75rem;font-weight:400;color:#1e5a72;margin-left:6px;">（评价小林的设计，并给出合理方案）</span>
+        </div>
+
+        <div class="flow-box">
+            <div style="font-weight:600;color:#06405a;margin-bottom:2px;">村民小林设计的净水流程：</div>
+            <div class="flow-display">
+                <span class="step">取水</span><span class="arrow">→</span>
+                <span class="step">加明矾</span><span class="arrow">→</span>
+                <span class="step">过滤</span><span class="arrow">→</span>
+                <span class="step">加活性炭</span><span class="arrow">→</span>
+                <span class="step">煮沸</span>
+            </div>
+
+            <div class="flow-actions">
+                <button class="btn-choice" id="flowCorrectBtn">✅ 正确</button>
+                <button class="btn-choice" id="flowWrongBtn">❌ 不正确</button>
+                <span class="hint-text" id="flowChoiceHint">👆 请判断流程是否正确</span>
+            </div>
+
+            <div class="sort-area" id="sortArea">
+                <div class="sort-label">📐 请调整步骤顺序，形成合理流程（点击上下箭头调整）：</div>
+                <div class="sort-steps" id="sortStepsContainer"></div>
+                <div class="sort-submit">
+                    <button class="btn-primary" id="sortSubmitBtn">✅ 提交排序</button>
+                    <span class="sort-feedback" id="sortFeedback"></span>
+                </div>
+            </div>
+
+            <div class="explain-area">
+                <label for="explainInput">📝 请向小林解释：“过滤”和“加活性炭”顺序颠倒会带来什么问题？</label>
+                <textarea id="explainInput" placeholder="写出你的解释……（如：过滤除去不溶性悬浮颗粒，活性炭吸附可溶性色素和异味。若先加活性炭再过滤，悬浮颗粒会堵塞活性炭微孔，降低吸附效率……）"></textarea>
+            </div>
+
+            <div class="toast" id="flowToast"></div>
+        </div>
+    </div>
+
+    <div class="footer">💧 用科学守护每一滴清水</div>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ================================================================
+        //  1. 数据定义
+        // ================================================================
+        const ANSWERS = {
+            '沉淀-原理': 'A', '沉淀-杂质': '甲',
+            '过滤-原理': 'B', '过滤-杂质': '乙',
+            '吸附-原理': 'C', '吸附-杂质': '丙',
+            '消毒-原理': 'D', '消毒-杂质': '丁',
+        };
+        const LABEL_MAP = {
+            'A': '颗粒沉降', 'B': '筛分截留', 'C': '表面吸附', 'D': '杀死微生物',
+            '甲': '不溶性大颗粒', '乙': '悬浮小颗粒', '丙': '色素、异味', '丁': '细菌、病毒',
+        };
+        const DROP_IDS = [
+            'drop-沉淀-原理', 'drop-沉淀-杂质',
+            'drop-过滤-原理', 'drop-过滤-杂质',
+            'drop-吸附-原理', 'drop-吸附-杂质',
+            'drop-消毒-原理', 'drop-消毒-杂质'
+        ];
+        const FLOW_CORRECT_STEPS = ['取水', '加明矾', '静置', '过滤', '加活性炭', '煮沸'];
+
+        // ================================================================
+        //  2. 状态
+        // ================================================================
+        let matchState = {};
+        let selectedCard = null;
+        let matchScore = 0;
+        let currentSortOrder = [];
+
+        // ================================================================
+        //  3. DOM 引用
+        // ================================================================
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const cardItems = document.querySelectorAll('.card-item');
+        const cardPool = document.getElementById('cardPool');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const matchToast = document.getElementById('matchToast');
+        const matchCompleteBanner = document.getElementById('matchCompleteBanner');
+        const resetMatchBtn = document.getElementById('resetMatchBtn');
+
+        const flowCorrectBtn = document.getElementById('flowCorrectBtn');
+        const flowWrongBtn = document.getElementById('flowWrongBtn');
+        const flowChoiceHint = document.getElementById('flowChoiceHint');
+        const sortArea = document.getElementById('sortArea');
+        const sortStepsContainer = document.getElementById('sortStepsContainer');
+        const sortSubmitBtn = document.getElementById('sortSubmitBtn');
+        const sortFeedback = document.getElementById('sortFeedback');
+        const explainInput = document.getElementById('explainInput');
+        const flowToast = document.getElementById('flowToast');
+
+        // ================================================================
+        //  4. 工具函数
+        // ================================================================
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ================================================================
+        //  5. 匹配游戏核心
+        // ================================================================
+        function shuffleCards() {
+            const cards = Array.from(cardPool.children);
+            shuffleArray(cards);
+            cards.forEach(c => cardPool.appendChild(c));
+            cards.forEach(c => c.classList.remove('selected', 'used'));
+            selectedCard = null;
+        }
+
+        function initMatchState() {
+            shuffleCards();
+            matchState = {};
+            DROP_IDS.forEach(id => { matchState[id] = null; });
+            matchScore = 0;
+            dropZones.forEach(el => {
+                el.classList.remove('filled', 'filled-wrong');
+                const placeholder = el.querySelector('.placeholder');
+                const filledText = el.querySelector('.filled-text');
+                const statusIcon = el.querySelector('.status-icon');
+                if (placeholder) placeholder.style.display = 'inline';
+                if (filledText) filledText.remove();
+                if (statusIcon) statusIcon.remove();
+                el.dataset.filled = 'false';
+            });
+            matchCompleteBanner.classList.remove('show');
+            hideToast(matchToast);
+            updateMatchUI();
+        }
+
+        function updateMatchUI() {
+            DROP_IDS.forEach(id => {
+                const val = matchState[id];
+                const el = document.getElementById(id);
+                if (!el) return;
+                const placeholder = el.querySelector('.placeholder');
+                let filledText = el.querySelector('.filled-text');
+                let statusIcon = el.querySelector('.status-icon');
+
+                if (val !== null) {
+                    el.dataset.filled = 'true';
+                    if (placeholder) placeholder.style.display = 'none';
+                    if (!filledText) {
+                        filledText = document.createElement('span');
+                        filledText.className = 'filled-text';
+                        el.appendChild(filledText);
+                    }
+                    filledText.textContent = LABEL_MAP[val] || val;
+                    const key = id.replace('drop-', '');
+                    const correct = ANSWERS[key] === val;
+                    el.classList.remove('filled', 'filled-wrong');
+                    el.classList.add(correct ? 'filled' : 'filled-wrong');
+                    if (!statusIcon) {
+                        statusIcon = document.createElement('span');
+                        statusIcon.className = 'status-icon';
+                        el.appendChild(statusIcon);
+                    }
+                    statusIcon.textContent = correct ? '✅' : '❌';
+                } else {
+                    el.dataset.filled = 'false';
+                    el.classList.remove('filled', 'filled-wrong');
+                    if (placeholder) placeholder.style.display = 'inline';
+                    if (filledText) filledText.remove();
+                    if (statusIcon) statusIcon.remove();
+                }
+            });
+
+            const usedValues = Object.values(matchState).filter(v => v !== null);
+            cardItems.forEach(c => {
+                const val = c.dataset.value;
+                if (usedValues.includes(val)) {
+                    c.classList.add('used');
+                    c.classList.remove('selected');
+                } else {
+                    c.classList.remove('used');
+                }
+            });
+            if (selectedCard && selectedCard.classList.contains('used')) {
+                selectedCard.classList.remove('selected');
+                selectedCard = null;
+            }
+            updateScoreAndProgress();
+        }
+
+        function updateScoreAndProgress() {
+            const filled = Object.values(matchState).filter(v => v !== null).length;
+            let correctCount = 0;
+            DROP_IDS.forEach(id => {
+                const val = matchState[id];
+                if (val === null) return;
+                const key = id.replace('drop-', '');
+                if (ANSWERS[key] === val) correctCount++;
+            });
+            matchScore = correctCount;
+            scoreDisplay.textContent = matchScore;
+            progressFill.style.width = (filled / 8 * 100) + '%';
+            progressText.textContent = filled + ' / 8';
+
+            if (filled === 8 && correctCount === 8) {
+                matchCompleteBanner.classList.add('show');
+                showToast(matchToast, '🎉 完美！所有匹配正确！', 'success');
+            } else {
+                matchCompleteBanner.classList.remove('show');
+                if (filled === 8 && correctCount < 8) {
+                    showToast(matchToast, '⚠️ 全部填满了，但有匹配错误，请点击错误的空位清空后重新选择！', 'error');
+                } else {
+                    hideToast(matchToast);
+                }
+            }
+        }
+
+        function clearDrop(dropEl) {
+            const id = dropEl.id;
+            if (matchState[id] === null) return;
+            const val = matchState[id];
+            matchState[id] = null;
+            const isUsedElsewhere = Object.values(matchState).some(v => v === val);
+            if (!isUsedElsewhere) {
+                cardItems.forEach(c => {
+                    if (c.dataset.value === val) {
+                        c.classList.remove('used');
+                    }
+                });
+            }
+            updateMatchUI();
+            showToast(matchToast, '🔄 已清空该位置，可重新选择卡片', 'info');
+        }
+
+        function tryFillDrop(dropEl, cardEl) {
+            const dropId = dropEl.id;
+            const cardVal = cardEl.dataset.value;
+            const cardType = cardEl.dataset.type;
+
+            if (matchState[dropId] !== null) {
+                clearDrop(dropEl);
+                if (cardEl.classList.contains('used')) {
+                    showToast(matchToast, '这张卡片已被其他位置使用', 'error');
+                    return false;
+                }
+                return tryFillDrop(dropEl, cardEl);
+            }
+
+            const dropType = dropEl.dataset.type;
+            if (dropType !== cardType) {
+                showToast(matchToast, `⚠️ 类型不匹配！这里需要「${dropType === 'principle' ? '原理' : '杂质类型'}」，请选择对应的卡片。`, 'error');
+                return false;
+            }
+
+            matchState[dropId] = cardVal;
+            cardEl.classList.add('used');
+            cardEl.classList.remove('selected');
+            if (selectedCard === cardEl) selectedCard = null;
+            updateMatchUI();
+
+            const key = dropId.replace('drop-', '');
+            const correct = ANSWERS[key] === cardVal;
+            showToast(matchToast, correct ? '✅ 匹配正确！继续加油！' : `❌ 匹配错误。这里应填「${LABEL_MAP[ANSWERS[key]]}」，点击空位可清空重选。`, correct ? 'success' : 'error');
+            return true;
+        }
+
+        // ---- 事件绑定 ----
+        cardItems.forEach(card => {
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (this.classList.contains('used')) {
+                    showToast(matchToast, '这张卡片已经用过了', 'info');
+                    return;
+                }
+                if (selectedCard === this) {
+                    this.classList.remove('selected');
+                    selectedCard = null;
+                } else {
+                    if (selectedCard) selectedCard.classList.remove('selected');
+                    this.classList.add('selected');
+                    selectedCard = this;
+                }
+                hideToast(matchToast);
+            });
+        });
+
+        dropZones.forEach(drop => {
+            drop.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.id;
+                if (matchState[id] !== null) {
+                    clearDrop(this);
+                    return;
+                }
+                if (!selectedCard) {
+                    showToast(matchToast, '👆 请先在下方点击选中一张卡片！', 'info');
+                    return;
+                }
+                if (selectedCard.classList.contains('used')) {
+                    showToast(matchToast, '这张卡片已经用过了，请选其他卡片', 'error');
+                    selectedCard.classList.remove('selected');
+                    selectedCard = null;
+                    return;
+                }
+                tryFillDrop(this, selectedCard);
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.card-item') && !e.target.closest('.drop-zone')) {
+                if (selectedCard) {
+                    selectedCard.classList.remove('selected');
+                    selectedCard = null;
+                }
+            }
+        });
+
+        resetMatchBtn.addEventListener('click', function() {
+            initMatchState();
+            showToast(matchToast, '🔄 已重置，卡片顺序已打乱，重新挑战吧！', 'info');
+        });
+
+        // ================================================================
+        //  6. Toast 工具
+        // ================================================================
+        function showToast(el, msg, type = 'info') {
+            el.textContent = msg;
+            el.className = 'toast show ' + type;
+        }
+        function hideToast(el) {
+            el.className = 'toast';
+            el.textContent = '';
+        }
+
+        // ================================================================
+        //  7. 流程部分逻辑（无引导提示版）
+        // ================================================================
+        function resetFlowUI() {
+            flowCorrectBtn.classList.remove('active-correct', 'active-wrong');
+            flowWrongBtn.classList.remove('active-correct', 'active-wrong');
+            sortArea.classList.remove('show');
+            sortFeedback.textContent = '';
+            sortFeedback.className = 'sort-feedback';
+        }
+
+        function initFlow() {
+            currentSortOrder = [0, 1, 2, 3, 4, 5];
+            shuffleArray(currentSortOrder);
+            while (currentSortOrder.every((v, i) => v === i)) {
+                shuffleArray(currentSortOrder);
+            }
+            resetFlowUI();
+            flowChoiceHint.textContent = '👆 请判断流程是否正确';
+            flowChoiceHint.style.color = '#1e5a72';
+            explainInput.value = '';
+            hideToast(flowToast);
+            renderSortSteps();
+        }
+
+        function renderSortSteps() {
+            sortStepsContainer.innerHTML = '';
+            const order = currentSortOrder;
+            order.forEach((idx, pos) => {
+                const stepName = FLOW_CORRECT_STEPS[idx];
+                const div = document.createElement('div');
+                div.className = 'sort-step-item';
+                div.innerHTML = `
+                    <span class="step-text">${pos+1}. ${stepName}</span>
+                    <span class="step-arrows">
+                        <button data-pos="${pos}" data-dir="up" ${pos===0?'disabled':''}>▲</button>
+                        <button data-pos="${pos}" data-dir="down" ${pos===order.length-1?'disabled':''}>▼</button>
+                    </span>
+                `;
+                sortStepsContainer.appendChild(div);
+            });
+            sortStepsContainer.querySelectorAll('button[data-dir]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pos = parseInt(this.dataset.pos);
+                    const dir = this.dataset.dir;
+                    const order = currentSortOrder;
+                    if (dir === 'up' && pos > 0) {
+                        [order[pos], order[pos-1]] = [order[pos-1], order[pos]];
+                    } else if (dir === 'down' && pos < order.length - 1) {
+                        [order[pos], order[pos+1]] = [order[pos+1], order[pos]];
+                    } else {
+                        return;
+                    }
+                    renderSortSteps();
+                    sortFeedback.textContent = '';
+                    sortFeedback.className = 'sort-feedback';
+                });
+            });
+        }
+
+        function handleFlowJudgment(choice) {
+            resetFlowUI();
+            hideToast(flowToast);
+
+            if (choice === 'correct') {
+                flowCorrectBtn.classList.add('active-correct');
+                flowChoiceHint.textContent = '💡 再想想：加明矾后直接过滤，悬浮物是否已经充分沉降？流程中是否缺少了一个关键步骤？';
+                flowChoiceHint.style.color = '#e67e22';
+                showToast(flowToast, '🤔 提示：加明矾后需要静置一段时间，让悬浮物充分沉降，再进行过滤。小林的设计缺少了“静置”步骤。', 'warning');
+                sortArea.classList.remove('show');
+            } else {
+                flowWrongBtn.classList.add('active-wrong');
+                flowChoiceHint.textContent = '❌ 你判断「不正确」，请在下方调整排序，给出合理流程';
+                flowChoiceHint.style.color = '#922b21';
+                currentSortOrder = [0, 1, 2, 3, 4, 5];
+                shuffleArray(currentSortOrder);
+                while (currentSortOrder.every((v, i) => v === i)) {
+                    shuffleArray(currentSortOrder);
+                }
+                renderSortSteps();
+                sortFeedback.textContent = '';
+                sortFeedback.className = 'sort-feedback';
+                sortArea.classList.add('show');
+                // Toast仅提示操作，不指向具体答案
+                showToast(flowToast, '🔧 请思考合理的净水顺序，调整后点击提交。', 'info');
+            }
+        }
+
+        flowCorrectBtn.addEventListener('click', function() {
+            handleFlowJudgment('correct');
+        });
+
+        flowWrongBtn.addEventListener('click', function() {
+            handleFlowJudgment('wrong');
+        });
+
+        sortSubmitBtn.addEventListener('click', function() {
+            if (!sortArea.classList.contains('show')) {
+                showToast(flowToast, '💡 请先判断流程是否正确，若认为“不正确”可展开排序调整。', 'info');
+                return;
+            }
+
+            const order = currentSortOrder;
+            const userSteps = order.map(idx => FLOW_CORRECT_STEPS[idx]);
+            const isCorrectOrder = userSteps.every((step, i) => step === FLOW_CORRECT_STEPS[i]);
+
+            if (isCorrectOrder) {
+                sortFeedback.textContent = '✅ 排序完全正确！这就是合理的净水流程！';
+                sortFeedback.className = 'sort-feedback ok';
+                showToast(flowToast, '🎉 太棒了！取水→加明矾→静置→过滤→加活性炭→煮沸，顺序完全正确！', 'success');
+                if (!explainInput.value.trim()) {
+                    explainInput.value = '过滤除去的是不溶性悬浮颗粒，活性炭吸附的是可溶性的色素和异味。若先加活性炭再过滤，悬浮颗粒会附着在活性炭表面，堵塞微孔，降低吸附效率；同时活性炭还未来得及吸附色素和异味，就被当作"滤渣"与悬浮颗粒一起被过滤掉了。';
+                }
+            } else {
+                let diffIdx = -1;
+                for (let i = 0; i < userSteps.length; i++) {
+                    if (userSteps[i] !== FLOW_CORRECT_STEPS[i]) {
+                        diffIdx = i;
+                        break;
+                    }
+                }
+                const expected = FLOW_CORRECT_STEPS[diffIdx];
+                const got = userSteps[diffIdx];
+                sortFeedback.textContent = `❌ 第 ${diffIdx+1} 步位置不对，这里应该是「${expected}」，你放的是「${got}」。再调整一下吧！`;
+                sortFeedback.className = 'sort-feedback err';
+                showToast(flowToast, `⚠️ 第 ${diffIdx+1} 步需要调整`, 'error');
+            }
+        });
+
+        // ================================================================
+        //  8. 初始化
+        // ================================================================
+        function init() {
+            initMatchState();
+            initFlow();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
